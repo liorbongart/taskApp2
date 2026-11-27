@@ -9,6 +9,41 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      messages: {
+        Row: {
+          author_name: string
+          body: string
+          created_at: string
+          message_id: string
+          task_title: string | null
+          user_id: string
+        }
+        Insert: {
+          author_name?: string
+          body: string
+          created_at?: string
+          message_id?: string
+          task_title?: string | null
+          user_id?: string
+        }
+        Update: {
+          author_name?: string
+          body?: string
+          created_at?: string
+          message_id?: string
+          task_title?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string | null
@@ -45,9 +80,10 @@ export type Database = {
           created_at: string | null
           description: string | null
           due_date: string | null
+          estimate_reason: string | null
+          estimated_minutes: number | null
           image_url: string | null
           label: string | null
-          rank: number | null
           task_id: string
           title: string
           updated_at: string | null
@@ -58,9 +94,10 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           due_date?: string | null
+          estimate_reason?: string | null
+          estimated_minutes?: number | null
           image_url?: string | null
           label?: string | null
-          rank?: number | null
           task_id?: string
           title: string
           updated_at?: string | null
@@ -71,9 +108,10 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           due_date?: string | null
+          estimate_reason?: string | null
+          estimated_minutes?: number | null
           image_url?: string | null
           label?: string | null
-          rank?: number | null
           task_id?: string
           title?: string
           updated_at?: string | null

@@ -2,6 +2,7 @@ import { Database } from "@/lib/database.types";
 
 // Database Models
 export type Task = Database["public"]["Tables"]["tasks"]["Row"];
+export type Message = Database["public"]["Tables"]["messages"]["Row"];
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
 // Extended User type that includes additional fields not in the database

@@ -11,6 +11,7 @@ export interface TaskOperations {
   setDate: (date: Date | undefined) => void;
   updateTask: (updates: Partial<Task>) => void;
   saveTask: (taskToSave?: Task) => Promise<void>;
+  estimateTime: () => Promise<void>;
   uploadImage: (file: File) => Promise<void>;
   removeImage: () => Promise<void>;
 }

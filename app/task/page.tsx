@@ -25,11 +25,13 @@ import {
   Upload,
   CalendarIcon,
   ArrowLeft,
+  Clock,
   Trash2,
   AlertOctagon,
 } from "lucide-react";
 import { getLabelOptions } from "@/lib/labels";
 import { format } from "date-fns";
+import { formatMinutes } from "@/lib/formatMinutes";
 import { cn } from "@/lib/utils";
 import { useSearchParams } from "next/navigation";
 import { useTaskManager } from "@/hooks/useTaskManager";
@@ -49,6 +51,7 @@ function TaskForm() {
     setDate,
     updateTask,
     saveTask,
+    estimateTime,
     uploadImage,
     removeImage,
     error,
@@ -56,6 +59,7 @@ function TaskForm() {
   const { session } = useAuth();
   const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
+  const [estimating, setEstimating] = useState(false);
 
   const handleImageUpload = async (acceptedFiles: File[]) => {
     const file = acceptedFiles[0];
@@ -102,6 +106,21 @@ function TaskForm() {
         description: "Failed to update task",
         variant: "destructive",
       });
+    }
+  };
+
+  const handleEstimateTime = async () => {
+    try {
+      setEstimating(true);
+      await estimateTime();
+    } catch (error: any) {
+      toast({
+        title: "❌ Estimate Failed",
+        description: error.message || "Failed to estimate time",
+        variant: "destructive",
+      });
+    } finally {
+      setEstimating(false);
     }
   };
 
@@ -255,6 +274,30 @@ function TaskForm() {
               />
             </PopoverContent>
           </Popover>
+        </div>
+        <div className="grid w-full items-center gap-1.5">
+          <Label>Estimated Time</Label>
+          {task.estimated_minutes && (
+            <div className="border rounded-md p-3">
+              <p className="font-semibold">
+                About {formatMinutes(task.estimated_minutes)}
+              </p>
+              <p className="text-sm text-gray-500">{task.estimate_reason}</p>
+            </div>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleEstimateTime}
+            disabled={estimating}
+          >
+            <Clock className="mr-2 h-4 w-4" />
+            {estimating
+              ? "Estimating..."
+              : task.estimated_minutes
+              ? "Estimate Again"
+              : "Estimate Time"}
+          </Button>
         </div>
         <div className="grid w-full items-center gap-1.5">
           <Label>Attach Image</Label>

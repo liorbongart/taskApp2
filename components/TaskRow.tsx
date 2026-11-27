@@ -3,8 +3,9 @@ import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-import { Edit, Trash2 } from "lucide-react";
+import { Clock, Edit, Trash2 } from "lucide-react";
 import { getLabelColors } from "@/lib/labels";
+import { formatMinutes } from "@/lib/formatMinutes";
 import { Task } from "@/types/models";
 
 interface TaskRowProps {
@@ -37,18 +38,30 @@ const TaskRow = ({ task, onDelete, onToggleComplete }: TaskRowProps) => {
         </Link>
       </TableCell>
       <TableCell className="py-2">
-        {task.label && (
-          <Badge
-            variant="outline"
-            className={[
-              getLabelColors(task.label)["bg-color"],
-              getLabelColors(task.label)["text-color"],
-              getLabelColors(task.label)["border-color"],
-            ].join(" ")}
-          >
-            {task.label}
-          </Badge>
-        )}
+        <div className="flex flex-wrap items-center gap-1">
+          {task.label && (
+            <Badge
+              variant="outline"
+              className={[
+                getLabelColors(task.label)["bg-color"],
+                getLabelColors(task.label)["text-color"],
+                getLabelColors(task.label)["border-color"],
+              ].join(" ")}
+            >
+              {task.label}
+            </Badge>
+          )}
+          {task.estimated_minutes && (
+            <Badge
+              variant="outline"
+              className="whitespace-nowrap"
+              title={task.estimate_reason ?? undefined}
+            >
+              <Clock className="mr-1 h-3 w-3" />
+              {formatMinutes(task.estimated_minutes)}
+            </Badge>
+          )}
+        </div>
       </TableCell>
       <TableCell className="py-2 whitespace-nowrap">
         {task.due_date ? formatDate(task.due_date) : ""}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { UserCircle } from "lucide-react";
+import { MessageCircle, UserCircle } from "lucide-react";
 
 const Header = () => {
   return (
@@ -9,9 +9,14 @@ const Header = () => {
           Task App
         </Link>
 
-        <Link href="/profile">
-          <UserCircle className="w-6 h-6" />
-        </Link>
+        <div className="flex items-center space-x-4">
+          <Link href="/chat" aria-label="Team chat">
+            <MessageCircle className="w-6 h-6" />
+          </Link>
+          <Link href="/profile">
+            <UserCircle className="w-6 h-6" />
+          </Link>
+        </div>
       </div>
     </header>
   );

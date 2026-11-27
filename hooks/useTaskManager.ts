@@ -10,6 +10,7 @@ import {
 
 const MAX_FILE_SIZE = 1024 * 1024; // 1MB
 const FUNCTION_ENDPOINT = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/create-task-with-ai`;
+const ESTIMATE_ENDPOINT = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/estimate-task-time`;
 
 interface UseTaskManagerReturn
   extends TaskState,
@@ -110,6 +111,47 @@ export function useTaskManager(taskId?: string): UseTaskManagerReturn {
     } catch (error: any) {
       console.error("Error saving task:", error);
       setError(error.message);
+      throw error;
+    }
+  };
+
+  // Ask the estimate-task-time Edge Function for an estimate. It saves the
+  // estimate and returns the updated task.
+  const requestEstimate = async (taskIdToEstimate: string): Promise<Task> => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    const response = await fetch(ESTIMATE_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session!.access_token}`,
+      },
+      body: JSON.stringify({ task_id: taskIdToEstimate }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to estimate time");
+    }
+    return data;
+  };
+
+  const estimateTime = async () => {
+    try {
+      if (!task) throw new Error("No task to estimate");
+
+      // Save first: the Edge Function reads the task from the database.
+      await saveTask();
+
+      const estimated = await requestEstimate(task.task_id);
+      updateTask({
+        estimated_minutes: estimated.estimated_minutes,
+        estimate_reason: estimated.estimate_reason,
+      });
+    } catch (error: any) {
+      console.error("Error estimating time:", error);
       throw error;
     }
   };
@@ -217,6 +259,25 @@ export function useTaskManager(taskId?: string): UseTaskManagerReturn {
 
       setTasks([taskData, ...tasks]);
       setError(null);
+
+      // Estimate the time in the background, so the new task shows up at once.
+      // The estimate appears next to the label when OpenAI answers.
+      requestEstimate(taskData.task_id)
+        .then((estimated) =>
+          setTasks((prev) =>
+            prev.map((t) =>
+              t.task_id === estimated.task_id
+                ? {
+                    ...t,
+                    estimated_minutes: estimated.estimated_minutes,
+                    estimate_reason: estimated.estimate_reason,
+                  }
+                : t
+            )
+          )
+        )
+        .catch((error) => console.error("Error estimating time:", error));
+
       return taskData;
     } catch (error: any) {
       console.error("Error creating task:", error);
@@ -284,6 +345,7 @@ export function useTaskManager(taskId?: string): UseTaskManagerReturn {
     setDate,
     updateTask,
     saveTask,
+    estimateTime,
     uploadImage,
     removeImage,
 
